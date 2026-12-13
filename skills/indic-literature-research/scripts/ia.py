@@ -9,7 +9,8 @@
   python3 ia.py pages <identifier> -o book.jsonl                      # per-page text + printed page no.
   python3 ia.py pdf   <identifier> -o book.pdf                        # original scan, for re-OCR
 
-All calls are polite (1 request/second, retries on 429/5xx) and need no login.
+All calls are polite (1 new request/second, retries on 429/5xx) and need no login.
+Full-text searches take 20-40 s each on archive.org's side; triage.py runs several in parallel.
 Results from `fts` are also saved as JSON (--save) so nothing has to be fetched twice.
 """
 import argparse
@@ -17,6 +18,7 @@ import gzip
 import json
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -25,14 +27,16 @@ import urllib.request
 UA = "literature-research-skill/1.0 (personal research; polite)"
 BASE = "https://archive.org"
 _last = [0.0]
+_lock = threading.Lock()
 
 
-def get(url, binary=False, tries=5, timeout=90):
+def get(url, binary=False, tries=4, timeout=120):
     for attempt in range(tries):
-        wait = 1.0 - (time.time() - _last[0])
-        if wait > 0:
-            time.sleep(wait)
-        _last[0] = time.time()
+        with _lock:  # at most one new request per second, even from several threads
+            wait = 1.0 - (time.time() - _last[0])
+            if wait > 0:
+                time.sleep(wait)
+            _last[0] = time.time()
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=timeout) as r:

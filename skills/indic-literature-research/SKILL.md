@@ -17,6 +17,7 @@ This skill handles those. When anything fails, open `references/blockers-playboo
 | File | Use |
 |---|---|
 | `scripts/ia.py` | archive.org: `meta` (catalogue), `fts` (search inside all books), `inside` (page hits in one book), `files`, `pages` (per-page text → .jsonl), `pdf` |
+| `scripts/triage.py` | **Find books fast (best first step).** Runs many inside-text searches (4 at a time), ranks books by title match, how many searches hit them, and signal words near the hits; shows snippets. Multi-word queries become exact phrases. Saves partial results; `--load` re-ranks without searching again |
 | `scripts/ladder.py` | **Main search tool.** Tries any word round by round — R0 base word, R1 exact, R2 spellings, R3 grammar forms, R4 grammar of spellings, R5 fuzzy/OCR — and shows what each round adds. `local` (your text files) or `archive` (all archive.org books) |
 | `scripts/morph.py` | Grammatical forms of any word: Sanskrit declensions + sandhi, Hindi plural/oblique/verb forms and glued postpositions, Gujarati case endings and verbs; `--lemma` guesses the base word |
 | `scripts/variants.py` | One word → all spellings (Devanagari variants, Gujarati, IAST, loose English) and a ready OR-query |
@@ -45,6 +46,7 @@ Work in a project folder (e.g. `research/<topic>/`): `raw/` downloads, `text/` .
 **2. Build vocabulary.** List the key words of the question in their dictionary form (Sanskrit stem or Hindi base: मन्त्र, साधना, यक्षिणी, सिद्धि; Gujarati: મંત્ર, કરવું). Check the right spelling with a quick web search of the word in Hindi/Gujarati/Sanskrit. `python3 variants.py WORD` and `python3 morph.py WORD` show what the ladder will try; `morph.py FORM --lemma` turns an inflected word from a book back into its base. Save terms to a terms file.
 
 **3. Find books.**
+- Wide first pass (start here): `python3 triage.py --queries "phrase one" WORD "phrase two" … --title-words … --signal … --save notes/triA.json --show 40` (~30 queries ≈ 5 min). Read the snippets; open only books you are 50–70% sure about, and inside them read only the matching pages.
 - Inside-text search, all attempts: `python3 ladder.py archive WORD --save ladder_WORD.json` (~10 min per word; `--max-per-round 40` for exhaustive). It learns which forms had hits and tries them first next time.
 - Quick inside-text search of fixed terms: `python3 ia.py fts TERM … --variants --pages 2 --save fts.json` — ranks books by how many different terms they contain, with snippets.
 - Catalogue: `python3 ia.py meta 'title:(…) AND mediatype:texts'`.

@@ -32,6 +32,8 @@ Check this list whenever a step fails or results look thin. Each entry: **sympto
 | B10 | Urdu / Persian script in amliyat books | Arabic script | `--lang urd` (download happens automatically). Arabic phrases in Hindi script vary wildly (बिस्मिल्लाह / बस्मल्ला / बिसमिल्ला) — use fuzzygrep and compare with the standard Arabic. |
 | B11 | Yantra / diagram pages give nonsense | Graphics, not text | Look at the image (Read tool). Describe the layout; don't trust OCR. |
 | B12 | `pdftotext` gives nothing | Image-only PDF | OCR. |
+| B13 | Urdu text from archive.org is unreadable | archive.org's Urdu OCR is very poor | Find the leaf with `ia.py inside <id> WORD` (or a nearby Hindi/Arabic word), then read the page image with the Read tool: `https://archive.org/download/<id>/page/n<leaf>_w1400.jpg`. |
+| B14 | Printed page number from `ia.py` doesn't match the page | `_page_numbers.json` is auto-detected and can be wrong (seen: "19" on a page printed 40) | Read the number printed on the page image before citing. Cite leaf + printed page. |
 
 ## C. Search misses
 
@@ -51,6 +53,8 @@ Check this list whenever a step fails or results look thin. Each entry: **sympto
 | C9 | Numbers written as words: "वेदसंख्या", "बाणाक्षर" | Word-numerals (भूतसंख्या) | `references/tantric-codes.md`. |
 | C10 | Devanagari digits `१०८` not found by `108` | Digit script | `normalize()` converts digits; fuzzygrep handles it. In `fts` search both. |
 | C11 | ण/न, श/ष/स, ब/व, ड/ड़, chandrabindu/anusvara, संध्या/सन्ध्या differences | Normal spelling variation | All merged by `normalize()` / `fuzzy_key()`. |
+| C12 | Multi-word search returns unrelated books (children's stories, novels) | Words separated by spaces only have to be on the same page; AND/OR/NOT and `*` are not supported | Put exact phrases in quotes. `triage.py` quotes multi-word queries automatically (`--no-quote` to turn off). |
+| C13 | A list of searches seems stuck for 15+ minutes | Each full-text search takes 20–40 s on archive.org's side, however many hits | Use `triage.py`: 4 searches in parallel, progress on screen, partial results saved after every search. |
 
 ## D. Working limits
 
